@@ -27,6 +27,10 @@ def prepare_data(start,end,t0,ranges):
 
 
     return data_cpu,data_gpu,signals,adx
+def in_range_check(indexes, count, name):
+    bad = (indexes < 0) | (indexes >= count)
+    if bad.any():
+        raise IndexError(f"{name} index out of range: allowed 0 to {count - 1}, got {np.unique(indexes[bad])}")
 def kernel_loop(start,end,t0,kernel,chunk_size,threshold,variables_fider,params,ranges,progress_callback=None):
 
 
@@ -60,6 +64,9 @@ def kernel_loop(start,end,t0,kernel,chunk_size,threshold,variables_fider,params,
                 t_chunk = time.time()
 
                 n_indices_gpu, stop_divs_gpu, take_divs_gpu, leverages_gpu, signal_idx_gpu, bars_gpu = current_chunk_data
+                in_range_check(n_indices_gpu, gpu_data.adx_matrix.shape[0], "n")
+                in_range_check(signal_idx_gpu, signals.matrix.shape[0], "signal")
+
                 future = executor.submit(take_chunk, gen, chunk_size,lower_limit)
 
                 n_chunk = len(n_indices_gpu)
