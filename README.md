@@ -10,9 +10,39 @@ To reduce overfitting, the search runs as a walk-forward in three steps: 2018–
 
 The search finds millions of survivors, but the top 1,000 from the third step, ranked by balance, still fail on 2024–25. This means they are still overfitted.
 
+## Overfitting test
+
+Do the survivors do better than random combos in a year that neither group has seen? The test runs two groups of 1,784,639 combos each on 2024–25:
+
+- the survivors of the third step
+- random combos from the range of values the survivors contain: n, bar, stop, take and leverage each take one of the survivors' values, and the long/short pair is drawn from every valid pair with a long window from 41 to 199
+
+The random group is drawn six times, with seeds 0 to 5. Every combo starts with a balance of 100.
+
+| Balance after 2024–25 | Survivors | Random (6 seeds) |
+|---|---|---|
+| 50 or less | 52.8% | 73.7–73.8% |
+| above 100 | 9.9% | 6.7% |
+| above 150 | 2.0% | 1.5% |
+| above 170 | 1.0% | 1.0% |
+
+The six random groups differ from each other by less than 0.1 percentage points, so the differences between the columns are not an accident of the random draw.
+
+Fewer survivors lose half their balance, and more of them end above 100. Above 170, the two groups are practically the same. So the search mostly keeps calm combos: they lose less, but they are not more likely to win big. About 90% of the survivors still ended the year at 100 or below.
+
+Limits:
+
+- It is one year of data.
+- Balances of 50 or less are not saved, so the average of each group can't be calculated.
+- The search used 170 for two-year periods. Over one year, the same pace is about 130.
+
+Run it with `python overfitting_test.py`. It needs `data/round3_params.npy` and takes about 15 minutes.
+
 ## How the engine is checked
 
 The GPU kernel's results are checked against a CPU simulation, and the two agree. A bug that made ADX 14 times too small was found and fixed.
+
+A second check runs the survivors of the third step again on 2022–24 and compares every balance with the saved file. It found another bug: the code turned the ADX period n into a row of the ADX matrix by subtracting a fixed 2, instead of the first value of the n range. When the range didn't start at 2, the saved n values came out 2 smaller than the periods actually tested, and the highest values could point past the end of the matrix. That is why a quarter of the rows no longer matched. The code now uses the first value of the range, and a run stops with an error if an n or signal index is outside its matrix. The saved round files (not in this repository) were corrected, and the originals were kept.
 
 ## The heatmap tool
 
@@ -31,6 +61,7 @@ Then, in this folder:
 - `python main.py` downloads BTC/USDT 15-minute candles from Binance, runs the three search rounds on the GPU, saves the survivors in `data/` and checks them on 2024–25. This takes hours and a lot of disk space.
 - `python ui.py` does the same, with parameter ranges you enter in a window. The NEW GRAPH button draws the six heatmaps from `data/round3_params.npy` in a new tab. You choose the two parameters in the drop-down menus. If `data/round3_params.npy` doesn't exist, an error message appears.
 - `python graph.py` draws the six heatmaps from `data/round3_params.npy`.
+- `python overfitting_test.py` runs the overfitting test described above.
 - `python -m pytest` runs the tests.
 
 No API key is needed: the candles come from Binance's public API.
