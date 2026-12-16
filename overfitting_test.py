@@ -71,7 +71,7 @@ def preparation(start,end):
 
         t0 = time.time()
         round3_params = np.load(ROUND3_PATH)
-        
+
         ranges=Ranges(
             leverage=range(int(np.min(np.unique(round3_params[:,7]))),int(np.max(np.unique(round3_params[:,7]))+1)),
             stop=range(int(np.min(np.unique(round3_params[:,5]))),int(np.max(np.unique(round3_params[:,5]))+1),5),
