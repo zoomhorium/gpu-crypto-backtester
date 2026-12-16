@@ -21,14 +21,14 @@ The random group is drawn six times, with seeds 0 to 5. Every combo starts with 
 
 | Balance after 2024–25 | Survivors | Random (6 seeds) |
 |---|---|---|
-| 50 or less | 52.8% | 73.7–73.8% |
-| above 100 | 9.9% | 6.7% |
-| above 150 | 2.0% | 1.5% |
-| above 170 | 1.0% | 1.0% |
+| 50 or less | 52.5% | 73.7–73.8% |
+| above 100 | 10.2% | 6.7% |
+| above 150 | 2.1% | 1.5% |
+| above 170 | 1.1% | 1.0% |
 
 The six random groups differ from each other by less than 0.1 percentage points, so the differences between the columns are not an accident of the random draw.
 
-Fewer survivors lose half their balance, and more of them end above 100. Above 170, the two groups are practically the same. So the search mostly keeps calm combos: they lose less, but they are not more likely to win big. About 90% of the survivors still ended the year at 100 or below.
+Fewer survivors lose half their balance, and more of them end above 100. Above 170, the difference nearly disappears. So the search mostly keeps calm combos: they lose less, but they are only slightly more likely to win big. About 90% of the survivors still ended the year at 100 or below.
 
 Limits:
 
@@ -36,13 +36,15 @@ Limits:
 - Balances of 50 or less are not saved, so the average of each group can't be calculated.
 - The search used 170 for two-year periods. Over one year, the same pace is about 130.
 
-Run it with `python overfitting_test.py`. It needs `data/round3_params.npy` and takes about 15 minutes.
+Run it with `python overfitting_test.py`. It needs `data/round3_params.npy`, and with the saved candles it takes under a minute.
 
 ## How the engine is checked
 
 The GPU kernel's results are checked against a CPU simulation, and the two agree. A bug that made ADX 14 times too small was found and fixed.
 
 A second check runs the survivors of the third step again on 2022–24 and compares every balance with the saved file. It found another bug: the code turned the ADX period n into a row of the ADX matrix by subtracting a fixed 2, instead of the first value of the n range. When the range didn't start at 2, the saved n values came out 2 smaller than the periods actually tested, and the highest values could point past the end of the matrix. That is why a quarter of the rows no longer matched. The code now uses the first value of the range, and a run stops with an error if an n or signal index is outside its matrix. The saved round files (not in this repository) were corrected, and the originals were kept.
+
+A count of the candles found a third bug. 2024 should have 366 × 96 = 35,136 fifteen-minute candles, but the download returned 35,184: it repeated the candle at every boundary between two requests, 47 times a year, and added one candle from the next year. The download now gets each candle exactly once, with UTC times, and the results above come from the corrected candles.
 
 ## The heatmap tool
 
@@ -58,7 +60,8 @@ python -m pip install -r requirements.txt
 
 Then, in this folder:
 
-- `python main.py` downloads BTC/USDT 15-minute candles from Binance, runs the three search rounds on the GPU, saves the survivors in `data/` and checks them on 2024–25. This takes hours and a lot of disk space.
+- `python data.py` downloads the BTC/USDT 15-minute candles for 2018–2025 once and saves them in `data/`. Later runs read them from there instead of downloading.
+- `python main.py` takes the candles from the saved file, or downloads them from Binance if the file doesn't cover the period. It runs the three search rounds on the GPU, saves the survivors in `data/` and checks them on 2024–25. This takes hours and a lot of disk space.
 - `python ui.py` does the same, with parameter ranges you enter in a window. The NEW GRAPH button draws the six heatmaps from `data/round3_params.npy` in a new tab. You choose the two parameters in the drop-down menus. If `data/round3_params.npy` doesn't exist, an error message appears.
 - `python graph.py` draws the six heatmaps from `data/round3_params.npy`.
 - `python overfitting_test.py` runs the overfitting test described above.
