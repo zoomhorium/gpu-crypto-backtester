@@ -51,7 +51,7 @@ def download_market_data(start,end,interval="15m",symbol="BTCUSDT"):
     data= MarketData(prices_close=np.array(pricesClose, dtype=np.float32),highs=np.array(highs, dtype=np.float32),lows=np.array(lows, dtype=np.float32),volume=np.array(volume, dtype=np.float32),open_times=np.array(open_time, dtype=np.int64 ),T=len(pricesClose))
     return data
 def save_market_data(start,end,interval="15m",symbol="BTCUSDT"):
-
+    DATA_DIR.mkdir(parents=True, exist_ok=True)
     data = download_market_data(start,end,interval,symbol)
     np.savez(DATA_DIR / f"{symbol}_{interval}.npz", prices_close=data.prices_close, highs=data.highs, lows=data.lows,
              volume=data.volume, open_times=data.open_times,start=start,end=end)
